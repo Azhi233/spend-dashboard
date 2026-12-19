@@ -1,0 +1,14 @@
+[Unit]
+Description=DSH personal expense dashboard
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/spend-dashboard
+ExecStart=%h/spend-dashboard/start.sh
+Restart=on-failure
+RestartSec=3
+Environment=LEDGER_BOOK=me
+
+[Install]
+WantedBy=default.target

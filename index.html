@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="peach">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFF6EC" id="themeColorMeta" />
+  <title>小钱袋 · Mochi Pocket 软萌开销手账</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Cozy Stationery Backdrop + Drifting Pastel Clouds -->
+  <div class="backdrop" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="blob blob-4"></div>
+    <span class="ambient-charm charm-1">✨</span>
+    <span class="ambient-charm charm-2">☁️</span>
+    <span class="ambient-charm charm-3">🍀</span>
+    <span class="ambient-charm charm-4">🍓</span>
+  </div>
+
+  <!-- 60fps Particle FX Overlay -->
+  <canvas id="fxCanvas" aria-hidden="true"></canvas>
+
+  <div class="shell">
+    <!-- Floating Candy Pill Header -->
+    <header class="topbar reveal-pop">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 40 40">
+            <!-- Cute mini cat coin purse emblem -->
+            <path d="M11 16 L8 7 L17 12 Z" fill="#FFFDF9" stroke="#5A3E36" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M29 16 L32 7 L23 12 Z" fill="#FFFDF9" stroke="#5A3E36" stroke-width="2.4" stroke-linejoin="round"/>
+            <rect x="7" y="12" width="26" height="21" rx="10" fill="#FFFDF9" stroke="#5A3E36" stroke-width="2.6"/>
+            <circle cx="15" cy="21" r="2.2" fill="#5A3E36"/>
+            <circle cx="25" cy="21" r="2.2" fill="#5A3E36"/>
+            <ellipse cx="11.5" cy="24.5" rx="2.4" ry="1.5" fill="#FF9EB5"/>
+            <ellipse cx="28.5" cy="24.5" rx="2.4" ry="1.5" fill="#FF9EB5"/>
+            <path d="M17.5 24 Q20 26.5 22.5 24" fill="none" stroke="#5A3E36" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="20" cy="12" r="3" fill="#FFD459" stroke="#5A3E36" stroke-width="1.8"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <span class="brand-name">小钱袋</span>
+            <span class="brand-tag">手账屋</span>
+          </div>
+          <div class="brand-sub">MOCHI POCKET · 开销天气</div>
+        </div>
+      </div>
+
+      <div class="top-controls">
+        <!-- Month Stepper -->
+        <div class="month-stepper" id="monthStepper" aria-label="切换月份">
+          <button type="button" class="step-btn" id="prevMonthBtn" title="上个月" aria-label="上个月">◀</button>
+          <span class="month-text" id="monthDisplay">2026年12月</span>
+          <button type="button" class="step-btn" id="nextMonthBtn" title="下个月" aria-label="下个月">▶</button>
+        </div>
+
+        <!-- Sliding Period Switcher -->
+        <div class="period-capsule" id="periodCapsule" data-active="month" role="tablist" aria-label="统计周期">
+          <span class="period-slider" aria-hidden="true"></span>
+          <button type="button" class="period-btn active" data-period="month" role="tab" aria-selected="true">本月</button>
+          <button type="button" class="period-btn" data-period="all" role="tab" aria-selected="false">全部</button>
+        </div>
+
+        <!-- 3 Cozy Themes -->
+        <div class="theme-switcher" role="group" aria-label="切换可爱主题">
+          <button type="button" class="theme-dot active" data-theme-opt="peach" title="蜜桃奶盖主题" aria-label="蜜桃奶盖主题">🍑</button>
+          <button type="button" class="theme-dot" data-theme-opt="matcha" title="抹茶布丁主题" aria-label="抹茶布丁主题">🍵</button>
+          <button type="button" class="theme-dot" data-theme-opt="taro" title="芋泥啵啵主题" aria-label="芋泥啵啵主题">🫐</button>
+        </div>
+
+        <!-- Opt-in Demo Preview Toggle -->
+        <button type="button" class="demo-toggle" id="demoToggleBtn" aria-pressed="false">
+          <span id="demoToggleIcon">✨</span>
+          <span id="demoToggleText">演示预览</span>
+        </button>
+
+        <!-- Sync Pill -->
+        <div class="sync-pill" id="syncPill">
+          <span class="sync-dot"></span>
+          <span id="syncText">连接账本中…</span>
+        </div>
+
+        <!-- Refresh Button -->
+        <button type="button" class="refresh-btn" id="refreshBtn" title="重新同步账本" aria-label="重新同步账本">
+          <span>↻</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Explicit Demo Preview Ribbon (Only shown when user opts into Demo Preview) -->
+    <div class="demo-banner" id="demoBanner" role="status" aria-live="polite">
+      <div class="demo-banner-text">
+        <span>🍬</span>
+        <span>当前处于「演示数据预览」模式（非你的真实账本数据），用来提前体验图表、日历和团团动效~</span>
+      </div>
+      <button type="button" class="demo-exit-btn" id="demoExitBtn">切回真实账本 ↩</button>
+    </div>
+
+    <main>
+      <!-- Panoramic Hero Showcase + Interactive Mascot -->
+      <section class="bento-card hero-card reveal-pop" style="animation-delay: 20ms">
+        <!-- Decorative SVG Sky Clouds -->
+        <svg class="hero-sky-cloud c1" viewBox="0 0 120 60" aria-hidden="true">
+          <path d="M24 48 C10 48, 8 32, 22 28 C25 12, 48 10, 58 20 C68 10, 92 14, 96 28 C110 30, 110 48, 94 48 Z" fill="#FFFFFF"/>
+        </svg>
+        <svg class="hero-sky-cloud c2" viewBox="0 0 120 60" aria-hidden="true">
+          <path d="M24 48 C10 48, 8 32, 22 28 C25 12, 48 10, 58 20 C68 10, 92 14, 96 28 C110 30, 110 48, 94 48 Z" fill="#FFFFFF"/>
+        </svg>
+
+        <div class="hero-left">
+          <div class="weather-badge mood-sprout" id="weatherBadge">
+            <span id="weatherEmoji">🌱</span>
+            <span id="weatherText">账本正在发芽中</span>
+          </div>
+
+          <div class="hero-eyebrow" id="heroEyebrow">2026年12月 · 我真实承担的消费</div>
+
+          <div class="hero-amount-wrap">
+            <span class="currency-pill" aria-hidden="true">¥</span>
+            <div class="hero-amount" id="heroTotal">0<span class="dec-part">.00</span></div>
+          </div>
+
+          <div class="trend-pill" id="trendPill">✨ 等待首笔真实账单同步</div>
+
+          <div class="hero-chips" id="heroChips">
+            <span class="hero-chip">🧾 共 <strong id="chipCount">0</strong> 笔消费</span>
+            <span class="hero-chip">🧋 均笔 <strong id="chipAvg">¥0</strong></span>
+            <span class="hero-chip">🍰 头号 <strong id="chipTop">待揭晓</strong></span>
+          </div>
+
+          <div class="hero-empty-actions" id="heroEmptyActions">
+            <button type="button" class="cta-primary" id="heroDemoBtn">🍬 先用演示数据看看效果</button>
+            <button type="button" class="cta-secondary" id="heroRetryBtn">↻ 重新检查真实账本</button>
+          </div>
+        </div>
+
+        <div class="hero-right">
+          <div class="speech-bubble" id="mascotBubble" aria-live="polite">
+            等待第一笔账单落地，团团随时准备帮你算账哒 🌱
+          </div>
+          <div class="mascot-stage" id="mascotMount" role="button" tabindex="0" aria-label="点击摸摸吉祥物团团"></div>
+          <div class="mascot-footer">
+            <span class="pet-hint">👆 点点团团摸摸头</span>
+            <span class="pet-badge" id="petBadge">摸摸 ×0</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4 Squishy Sticker KPI Cards -->
+      <section class="kpi-grid">
+        <article class="kpi-card tone-butter reveal-pop" style="animation-delay: 40ms">
+          <div class="kpi-top">
+            <span class="kpi-label">平均每笔开销</span>
+            <span class="kpi-sticker" aria-hidden="true">
+              <!-- Cute Milk Tea Cup SVG -->
+              <svg viewBox="0 0 32 32">
+                <line x1="17" y1="3" x2="19" y2="9" stroke="#5A3E36" stroke-width="2.5" stroke-linecap="round"/>
+                <rect x="8" y="9" width="16" height="18" rx="4.5" fill="#FFE0B5" stroke="#5A3E36" stroke-width="2.2"/>
+                <rect x="6.5" y="7.5" width="19" height="4.5" rx="2.2" fill="#FF92A8" stroke="#5A3E36" stroke-width="2"/>
+                <circle cx="12.5" cy="22" r="1.8" fill="#5A3E36"/>
+                <circle cx="16.5" cy="23.5" r="1.8" fill="#5A3E36"/>
+                <circle cx="20" cy="21.5" r="1.8" fill="#5A3E36"/>
+              </svg>
+            </span>
+          </div>
+          <div class="kpi-val" id="kpiAvg">¥0.00</div>
+          <div class="kpi-sub" id="kpiAvgHint">把大额留给真正开心的事 ✨</div>
+        </article>
+
+        <article class="kpi-card tone-peach reveal-pop" style="animation-delay: 65ms">
+          <div class="kpi-top">
+            <span class="kpi-label">最常花在哪里</span>
+            <span class="kpi-sticker" aria-hidden="true">
+              <!-- Cute Golden Crown SVG -->
+              <svg viewBox="0 0 32 32">
+                <path d="M5 23 L4 10 L11 16 L16 7 L21 16 L28 10 L27 23 Z" fill="#FFD95E" stroke="#5A3E36" stroke-width="2.2" stroke-linejoin="round"/>
+                <circle cx="16" cy="7" r="2.2" fill="#FF8599" stroke="#5A3E36" stroke-width="1.6"/>
+                <circle cx="4.5" cy="10" r="1.9" fill="#78DEC0" stroke="#5A3E36" stroke-width="1.6"/>
+                <circle cx="27.5" cy="10" r="1.9" fill="#78DEC0" stroke="#5A3E36" stroke-width="1.6"/>
+              </svg>
+            </span>
+          </div>
+          <div class="kpi-val" id="kpiTopCat">待揭晓</div>
+          <div class="kpi-sub" id="kpiTopHint">等待分类数据落地</div>
+          <div class="kpi-mini-bar"><span id="kpiTopBar"></span></div>
+        </article>
+
+        <article class="kpi-card tone-lilac reveal-pop" style="animation-delay: 90ms">
+          <div class="kpi-top">
+            <span class="kpi-label">本期最高单笔</span>
+            <span class="kpi-sticker" aria-hidden="true">
+              <!-- Cute Gift Box SVG -->
+              <svg viewBox="0 0 32 32">
+                <rect x="6" y="13" width="20" height="14" rx="3.5" fill="#DCCBFF" stroke="#5A3E36" stroke-width="2.2"/>
+                <rect x="5" y="9.5" width="22" height="5" rx="2" fill="#FF9AC0" stroke="#5A3E36" stroke-width="2"/>
+                <line x1="16" y1="9.5" x2="16" y2="27" stroke="#5A3E36" stroke-width="2.2"/>
+                <path d="M16 9.5 C12 4, 8 6, 12 9.5 M16 9.5 C20 4, 24 6, 20 9.5" fill="none" stroke="#5A3E36" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </span>
+          </div>
+          <div class="kpi-val" id="kpiLargest">¥0.00</div>
+          <div class="kpi-sub" id="kpiLargestHint">还没有大额消费记录</div>
+        </article>
+
+        <article class="kpi-card tone-mint reveal-pop" style="animation-delay: 115ms">
+          <div class="kpi-top">
+            <span class="kpi-label">待复核小纸条</span>
+            <span class="kpi-sticker" aria-hidden="true">
+              <!-- Cute Detective Magnifier SVG -->
+              <svg viewBox="0 0 32 32">
+                <circle cx="14" cy="14" r="8" fill="#D5F7EC" stroke="#5A3E36" stroke-width="2.4"/>
+                <line x1="20" y1="20" x2="27" y2="27" stroke="#5A3E36" stroke-width="3.2" stroke-linecap="round"/>
+                <path d="M11 11.5 A4 4 0 0 1 15 9.8" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+            </span>
+          </div>
+          <div class="kpi-val" id="kpiReview">0 笔</div>
+          <div class="kpi-sub" id="kpiReviewHint">转账、借还绝不乱猜 ✨</div>
+        </article>
+      </section>
+
+      <!-- Row 1: Category Palette (3 Modes) + Daily Rhythm (2 Modes) -->
+      <section class="viz-grid-2">
+        <article class="bento-card reveal-pop" style="animation-delay: 130ms">
+          <div class="card-head">
+            <div class="card-title-group">
+              <h2>🎨 消费调色盘</h2>
+              <div class="card-kicker" id="catKicker">点击任意分类可联动筛选下方小票</div>
+            </div>
+            <div class="mode-pills" id="catModePills" role="tablist" aria-label="分类图表现形式">
+              <button type="button" class="mode-pill active" data-cat-mode="donut" role="tab" aria-selected="true">🍩 甜甜圈</button>
+              <button type="button" class="mode-pill" data-cat-mode="bubble" role="tab" aria-selected="false">🫧 软糖球</button>
+              <button type="button" class="mode-pill" data-cat-mode="bars" role="tab" aria-selected="false">📊 糖果条</button>
+            </div>
+          </div>
+          <div id="categoryVizMount"></div>
+        </article>
+
+        <article class="bento-card reveal-pop" style="animation-delay: 150ms">
+          <div class="card-head">
+            <div class="card-title-group">
+              <h2>🌊 花钱小节奏</h2>
+              <div class="card-kicker">按日捕捉支出波动与日均参考线</div>
+            </div>
+            <div class="mode-pills" id="dailyModePills" role="tablist" aria-label="日趋势图表现形式">
+              <button type="button" class="mode-pill active" data-daily-mode="wave" role="tab" aria-selected="true">🏔️ 奶油山丘</button>
+              <button type="button" class="mode-pill" data-daily-mode="bars" role="tab" aria-selected="false">🧸 软糖柱</button>
+            </div>
+          </div>
+          <div id="dailyVizMount"></div>
+        </article>
+      </section>
+
+      <!-- Row 2: Monthly Calendar Sticker Heatmap + Money Flow River -->
+      <section class="viz-grid-2">
+        <article class="bento-card reveal-pop" style="animation-delay: 165ms">
+          <div class="card-head">
+            <div class="card-title-group">
+              <h2>🗓️ 花钱日历手账</h2>
+              <div class="card-kicker">每日消费热力贴纸 · 轻点零消费四叶草有惊喜</div>
+            </div>
+            <span class="soft-badge" id="calendarBadge">🍀 零消费 0 天</span>
+          </div>
+          <div id="calendarMount"></div>
+        </article>
+
+        <article class="bento-card flow-card reveal-pop" style="animation-delay: 180ms">
+          <div class="card-head">
+            <div class="card-title-group">
+              <h2>⛵ 资金流动小河</h2>
+              <div class="card-kicker">银行卡互转、借出、还款与退款独立停泊，绝不计入消费</div>
+            </div>
+            <span class="soft-badge tone-sky">🛡️ 严格隔离</span>
+          </div>
+          <div class="flow-river-box" id="flowRiverMount"></div>
+          <div class="flow-pills" id="flowPillsMount"></div>
+          <div class="flow-tickets" id="flowListMount"></div>
+        </article>
+      </section>
+
+      <!-- Row 3: Scalloped Thermal Receipt + Washi-Tape Sticky Notes & Fortune -->
+      <section class="bottom-grid">
+        <article class="receipt-wrapper reveal-pop" style="animation-delay: 195ms">
+          <div class="receipt-paper">
+            <div class="receipt-toolbar">
+              <div class="card-title-group">
+                <h2>🧾 手账消费小票</h2>
+                <div class="card-kicker" id="receiptKicker">只记录真实消费 · 按时间倒序打印</div>
+              </div>
+              <div class="receipt-tools-right">
+                <button type="button" class="filter-chip" id="clearFilterBtn" title="清除分类筛选">
+                  <span id="filterChipLabel">🏷️ 餐饮</span>
+                  <span>✕</span>
+                </button>
+                <label class="search-pill" aria-label="搜索最近消费">
+                  <span aria-hidden="true">🔍</span>
+                  <input type="search" id="receiptSearch" placeholder="搜商户 / 备注…" autocomplete="off" />
+                </label>
+              </div>
+            </div>
+            <div id="receiptListMount"></div>
+          </div>
+        </article>
+
+        <article class="bento-card notes-card reveal-pop" style="animation-delay: 210ms">
+          <div class="washi-tape" aria-hidden="true"></div>
+          <div class="card-head">
+            <div class="card-title-group">
+              <h2>📝 团团的记账小纸条</h2>
+              <div class="card-kicker">从你的真实数据里长出来的温柔观察</div>
+            </div>
+          </div>
+          <div class="sticky-notes-stack" id="insightsMount"></div>
+
+          <div class="fortune-box">
+            <div class="fortune-row">
+              <span class="fortune-title">🥠 今日省钱好运签</span>
+              <button type="button" class="fortune-btn" id="fortuneBtn">摇一签 ✨</button>
+            </div>
+            <div class="fortune-result" id="fortuneResult">点一下「摇一签」，让团团送你一句今日守财祝福~</div>
+          </div>
+        </article>
+      </section>
+
+      <footer class="page-footer">
+        小钱袋 · Mochi Pocket · 仅通过 Tailscale 私有访问 · 只读展示 DSH 账本，不上传、不写账
+      </footer>
+    </main>
+  </div>
+
+  <!-- Interactive Floating Tooltip & Bouncy Toast -->
+  <div class="floating-tip" id="floatingTip" role="tooltip"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
