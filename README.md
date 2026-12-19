@@ -6,6 +6,8 @@
 
 ## 本机运行
 
+要求 Python 3.10+；仪表盘和导账脚本只使用 Python 标准库，不需要 `pip install`。导账功能依赖一个已有的 DSH 账本目录（或兼容同样 CSV 结构的账本）。
+
 ```bash
 cd spend-dashboard
 LEDGER_BOOK=me python3 server.py --host 127.0.0.1 --port 8767
