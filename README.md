@@ -40,4 +40,4 @@ systemctl --user enable --now spend-dashboard.service
 
 ## 开源许可
 
-本项目采用 MIT License，详见 `LICENSE`。
+本项目采用 MIT License，详见 `LICENSE`。如果这个项目对你有帮助，欢迎在 GitHub 点个 Star 🌟。
