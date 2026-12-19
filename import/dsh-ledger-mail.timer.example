@@ -1,0 +1,11 @@
+[Unit]
+Description=Periodic DSH ledger bill pull
+
+[Timer]
+# 每月 1 号 00:00 拉取一次（上月账单已齐全）；错过则开机补跑。
+OnCalendar=monthly
+Persistent=true
+Unit=dsh-ledger-mail.service
+
+[Install]
+WantedBy=timers.target

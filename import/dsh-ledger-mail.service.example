@@ -1,0 +1,10 @@
+[Unit]
+Description=Pull DSH ledger bills from QQ Mail
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/spend-dashboard/import
+# 由用户自己创建，里面只放本机环境变量，不要放进工作区：
+# LEDGER_MAIL_PASSWORD=QQ 邮箱授权码
+EnvironmentFile=%h/.config/dsh/ledger-mail.env
+ExecStart=%h/spend-dashboard/import/qq-mail-pull.sh --apply --all
